@@ -6,12 +6,14 @@
 ![Qt](https://img.shields.io/badge/Qt-PySide6-41CD52)
 ![mpv](https://img.shields.io/badge/mpv-libmpv-E64A19)
 ![Version](https://img.shields.io/badge/Version-1.0.0-orange)
+[![Release](https://img.shields.io/badge/Download-v1.0.0-blue)](https://github.com/shanhaixiansheng/jianbo-player/releases/latest)
 
 基于 **PySide6 + mpv 内核** 的 Windows 本地轻量播放器：全编码兼容、启动快、关闭后无后台残留，支持外挂字幕、倍速播放与播放列表，可注册为系统默认播放器。界面为浅色 Windows 11 风格。
 
 - **版本**：1.0.0
 - **许可证**：[GPLv3](LICENSE)
 - **更新日志**：[CHANGELOG.md](CHANGELOG.md)
+- **预编译包**：Windows 免安装版见 [Releases](https://github.com/shanhaixiansheng/jianbo-player/releases/latest)
 - **第三方组件**：见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 - **定位**：本地视频查看工具，纯本地运行，不联网、不收集数据。
 
