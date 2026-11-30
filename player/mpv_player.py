@@ -53,6 +53,9 @@ class MpvPlayer(QObject):
             volume=100,
             keep_open="yes",            # 播放结束停在结尾
             idle="yes",
+            # 本地播放器：限制解复用预读缓存上限，避免高码率素材下预读无界增长
+            demuxer_max_bytes="64MiB",
+            demuxer_readahead_secs=8,
         )
 
         # 属性观察：值变化时回调，转发为 Qt 信号
