@@ -11,6 +11,7 @@
 
 - **版本**：1.0.0
 - **许可证**：[GPLv3](LICENSE)
+- **更新日志**：[CHANGELOG.md](CHANGELOG.md)
 - **第三方组件**：见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 - **定位**：本地视频查看工具，纯本地运行，不联网、不收集数据。
 
@@ -31,6 +32,7 @@
 ├── register-player.bat    # 注册到"打开方式"列表（含缩略图处理器）
 ├── 方案说明.md            # 完整技术方案与选型对比
 ├── THIRD_PARTY_NOTICES.md # 第三方组件与许可声明
+├── CHANGELOG.md           # 版本更新日志
 ├── docs/                  # README 引用的界面截图等文档资源
 ├── assets/
 │   ├── app.ico            # 多尺寸程序图标（16~256）
@@ -48,7 +50,14 @@
 
 ## 二、开发模式运行
 
-> 源码仓库**不含** `bin/` 下的 mpv / FFmpeg 预编译二进制（体积大、受各自协议约束）。运行前请先按 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 从官方渠道获取 `libmpv-2.dll` 放入 `bin/mpv/`、`ffmpeg.exe` 放入 `bin/ffmpeg/`。
+> 源码仓库**不含** `bin/` 下的 mpv / FFmpeg 预编译二进制（体积大、受各自协议约束，已在 `.gitignore` 排除）。运行前需先从官方渠道获取下列运行库并放到对应目录：
+
+| 组件 | 开发期放置目录 | 所需文件 | 官方获取渠道 |
+|---|---|---|---|
+| libmpv（mpv 内核） | `bin\mpv\` | `libmpv-2.dll`（连同 `d3dcompiler_43.dll`） | mpv 官方安装说明：https://mpv.io/installation/ ，取其 Windows 发行包中的动态库 |
+| FFmpeg | `bin\ffmpeg\` | `ffmpeg.exe` | FFmpeg Windows GPL 构建：https://www.gyan.dev/ffmpeg/builds/ （essentials / full GPL 版），仅截取 GIF 时按需调用 |
+
+> 上述运行库为 GPL 授权组件，整体程序按 GPLv3 分发；许可与来源对照见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。打包后二者位于 `_internal\bin\mpv\`、`_internal\bin\ffmpeg\`，目录结构需与 exe 保持完整。
 
 ```powershell
 # 1. 安装依赖（当前 Python 3.10+）
