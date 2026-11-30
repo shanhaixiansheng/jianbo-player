@@ -1,11 +1,25 @@
 # 简播（JianBo）
 
+![License](https://img.shields.io/badge/License-GPL--3.0-blue)
+![Platform](https://img.shields.io/badge/Platform-Windows-0078D6)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)
+![Qt](https://img.shields.io/badge/Qt-PySide6-41CD52)
+![mpv](https://img.shields.io/badge/mpv-libmpv-E64A19)
+![Version](https://img.shields.io/badge/Version-1.0.0-orange)
+
 基于 **PySide6 + mpv 内核** 的 Windows 本地轻量播放器：全编码兼容、启动快、关闭后无后台残留，支持外挂字幕、倍速播放与播放列表，可注册为系统默认播放器。界面为浅色 Windows 11 风格。
 
 - **版本**：1.0.0
 - **许可证**：[GPLv3](LICENSE)
 - **第三方组件**：见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 - **定位**：本地视频查看工具，纯本地运行，不联网、不收集数据。
+
+## 界面预览
+
+> 截图占位：将播放器界面截图保存到 `docs/screenshot-main.png` 后，下方图片即可正常显示。
+
+![简播主界面](docs/screenshot-main.png)
+
 
 ## 一、目录结构
 ```
@@ -16,6 +30,8 @@
 ├── gen_icon.py            # 图标生成脚本（蓝渐变圆角方 + 白色播放三角）
 ├── register-player.bat    # 注册到"打开方式"列表（含缩略图处理器）
 ├── 方案说明.md            # 完整技术方案与选型对比
+├── THIRD_PARTY_NOTICES.md # 第三方组件与许可声明
+├── docs/                  # README 引用的界面截图等文档资源
 ├── assets/
 │   ├── app.ico            # 多尺寸程序图标（16~256）
 │   └── preview.png        # 图标 256 预览图
