@@ -4,7 +4,7 @@
 import os
 from datetime import datetime
 
-from PySide6.QtCore import Qt, QTimer, QProcess, QEvent, QPropertyAnimation, QPoint, QPointF, QRect
+from PySide6.QtCore import Qt, QTimer, QProcess, QEvent, QPropertyAnimation, QPoint, QPointF, QRect, QSize
 from PySide6.QtGui import QKeyEvent, QMouseEvent, QDragEnterEvent, QDropEvent, QAction, QPainter, QColor, QPolygonF, QIcon, QPixmap
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton,
@@ -136,6 +136,32 @@ class _ChromeList(QListWidget):
     def mouseDoubleClickEvent(self, e: QMouseEvent):
         e.accept()
         super().mouseDoubleClickEvent(e)
+
+
+class PlaylistItemWidget(QWidget):
+    """播放列表双行项：主行文件名，副行灰色显示所属文件夹与媒体信息。"""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(10, 6, 10, 6)
+        layout.setSpacing(2)
+        self.name_label = QLabel()
+        self.name_label.setObjectName("plName")
+        self.name_label.setTextInteractionFlags(Qt.NoTextInteraction)
+        self.name_label.setWordWrap(False)
+        self.sub_label = QLabel()
+        self.sub_label.setObjectName("plSub")
+        self.sub_label.setTextInteractionFlags(Qt.NoTextInteraction)
+        self.sub_label.setWordWrap(False)
+        layout.addWidget(self.name_label)
+        layout.addWidget(self.sub_label)
+
+    def set_name(self, text: str):
+        self.name_label.setText(text)
+
+    def set_sub(self, text: str):
+        self.sub_label.setText(text)
 
 
 class MainWindow(QMainWindow):
@@ -540,8 +566,10 @@ class MainWindow(QMainWindow):
             QComboBox:hover { border-color: #0078d4; }
             QLabel { color: #1b1b1b; }
             QListWidget { background: #ffffff; border: none; border-left: 1px solid #e2e2e6; }
-            QListWidget::item { padding: 8px 10px; }
+            QListWidget::item { padding: 0; }
             QListWidget::item:selected { background: #e5f1fb; color: #0078d4; }
+            QLabel#plName { color: #1b1b1b; font-size: 13px; background: transparent; }
+            QLabel#plSub { color: #8a8a90; font-size: 11px; background: transparent; }
             QSlider::groove:horizontal { height: 4px; border-radius: 2px; background: #d6d6db; }
             QSlider::sub-page:horizontal { height: 4px; border-radius: 2px; background: #0078d4; }
             QSlider::handle:horizontal { width: 14px; height: 14px; border-radius: 7px; background: #1b1b1b; margin: -5px 0; }
@@ -564,8 +592,10 @@ class MainWindow(QMainWindow):
             QComboBox:hover { border-color: #0078d4; }
             QLabel { color: #ececec; }
             QListWidget { background: #262626; border: none; border-left: 1px solid #3a3a3e; }
-            QListWidget::item { padding: 8px 10px; }
+            QListWidget::item { padding: 0; }
             QListWidget::item:selected { background: #0078d4; color: #ffffff; }
+            QLabel#plName { color: #ececec; font-size: 13px; background: transparent; }
+            QLabel#plSub { color: #9a9aa0; font-size: 11px; background: transparent; }
             QSlider::groove:horizontal { height: 4px; border-radius: 2px; background: #444448; }
             QSlider::sub-page:horizontal { height: 4px; border-radius: 2px; background: #0078d4; }
             QSlider::handle:horizontal { width: 14px; height: 14px; border-radius: 7px; background: #ececec; margin: -5px 0; }
@@ -766,6 +796,36 @@ class MainWindow(QMainWindow):
     def _is_video(self, path: str) -> bool:
         return os.path.splitext(path)[1].lower() in VIDEO_SUFFIXES
 
+    # ---------- 列表条目数据（UI 与本地接口共用） ----------
+    @staticmethod
+    def _parent_dir(path: str) -> str:
+        """返回文件所在目录的绝对路径；无目录时返回空串。"""
+        return os.path.dirname(os.path.abspath(path))
+
+    @classmethod
+    def _folder_name(cls, path: str) -> str:
+        """返回所属文件夹名（目录最后一段）；根目录回退为盘符/目录本身。"""
+        d = cls._parent_dir(path)
+        if not d:
+            return ""
+        return os.path.basename(d) or d
+
+    def playlist_entries(self) -> list[dict]:
+        """结构化播放列表：索引、路径、文件名、所属文件夹名与目录绝对路径。
+
+        供后续本地 AI / 脚本接口直接读取，避免在接口层重复解析路径。
+        """
+        entries = []
+        for i, p in enumerate(self.playlist):
+            entries.append({
+                "index": i,
+                "path": p,
+                "name": os.path.basename(p),
+                "folder": self._folder_name(p),
+                "dir": self._parent_dir(p),
+            })
+        return entries
+
     def add_files(self, paths: list[str], autoplay: bool = False):
         """把多个视频加入列表；autoplay 时立即播放新增的第一个。自动去重。"""
         existing = {os.path.abspath(p) for p in self.playlist}
@@ -781,9 +841,14 @@ class MainWindow(QMainWindow):
         first_new = len(self.playlist)
         self.playlist.extend(added)
         for p in added:
-            item = QListWidgetItem(os.path.basename(p))
+            item = QListWidgetItem()
             item.setToolTip(p)
+            item.setSizeHint(QSize(0, 46))
+            entry = PlaylistItemWidget()
+            entry.set_name(os.path.basename(p))
+            entry.set_sub(self._folder_name(p))
             self.playlist_widget.addItem(item)
+            self.playlist_widget.setItemWidget(item, entry)
 
         if self.current_index < 0:
             self._set_index(first_new, autoplay=True)
@@ -1120,11 +1185,16 @@ class MainWindow(QMainWindow):
         item = self.playlist_widget.item(self.current_index)
         if not item:
             return
-        w, h = self.player.video_size()
+        entry = self.playlist_widget.itemWidget(item)
+        vw, vh = self.player.video_size()
         info = format_time(self.duration)
-        if w and h:
-            info += f"  {w}×{h}"
-        item.setText(f"{os.path.basename(self.current_path)}  [{info}]")
+        if vw and vh:
+            info += f"  {vw}×{vh}"
+        folder = self._folder_name(self.current_path)
+        sub = f"{folder}  ·  {info}" if folder else info
+        if isinstance(entry, PlaylistItemWidget):
+            entry.set_name(os.path.basename(self.current_path))
+            entry.set_sub(sub)
         item.setToolTip(self.current_path)
 
     def _on_eof(self):
